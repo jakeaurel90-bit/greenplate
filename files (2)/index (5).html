@@ -82,6 +82,8 @@ function seed(){if(S.users.length)return;
 async function init(){COLS.forEach(c=>S[c]=[]);
  if(FB){const b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await ld(b+'app-compat.js');await ld(b+'auth-compat.js');await ld(b+'firestore-compat.js');
   firebase.initializeApp(FB);fs=firebase.firestore();au=firebase.auth();
+  if(au.isSignInWithEmailLink(location.href)){linkLogin=true;const em=localStorage.gpEmail||prompt('Confirm your email to finish signing in');
+   try{await au.signInWithEmailLink(em,location.href)}catch(e){linkLogin=false;toast('That login link is expired or invalid. Please request a new one.')}history.replaceState(null,'',location.pathname)}
   au.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){me=null;return render()}start(u.uid)})}
  else{const L=()=>{COLS.forEach(c=>S[c]=JSON.parse(localStorage['gp_'+c]||'[]'));seed();sync()};L();addEventListener('storage',L)}
  sync()}
@@ -98,24 +100,40 @@ function reg(d){if(FB)return fbReg(d);const email=d.email.trim().toLowerCase();
 function logout(){FB&&au.signOut();delete sessionStorage.gp;cart={};done=null;me=null;render()}
 async function fbLogin(d){let c;try{c=await au.signInWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast('Wrong email or password')}
  const x=await fs.collection('users').doc(c.user.uid).get();if(x.exists&&x.data().role!=urole){toast('That is a '+(x.data().role=='admin'?'canteen':'student')+' account. Switch the account type above.');au.signOut()}}
-async function fbReg(d){let c;try{c=await au.createUserWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast(e.code=='auth/email-already-in-use'?'That email is already registered':e.code=='auth/weak-password'?'Password needs at least 6 characters':'Could not register: '+e.message)}
+async function fbReg(d){regBusy=true;try{await fbReg0(d)}finally{regBusy=false}}
+async function fbReg0(d){let c;try{c=await au.createUserWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast(e.code=='auth/email-already-in-use'?'That email is already registered':e.code=='auth/weak-password'?'Password needs at least 6 characters':'Could not register: '+e.message)}
  const u={id:c.user.uid,name:d.name.trim(),email:d.email.trim().toLowerCase(),role:urole,sid:d.sid||''};if(urole=='admin')u.code=d.code;
  try{await fs.collection('users').doc(u.id).set(u);await start(u.id)}catch(e){await c.user.delete();toast(urole=='admin'?'Invalid canteen access code':'Could not create account')}}
-async function start(id){const d=await fs.collection('users').doc(id).get();if(!d.exists)return;me=d.data();urole=me.role;S.users=[me];page='';watch();render()}
+async function start(id){const d=await fs.collection('users').doc(id).get();
+ if(!d.exists){if(!regBusy&&au.currentUser){newU={id,email:au.currentUser.email};render()}return}
+ const u=d.data();if(linkLogin&&u.role=='admin'){linkLogin=false;toast('Canteen accounts must log in with a password.');return au.signOut()}
+ linkLogin=false;me=u;urole=me.role;S.users=[me];page='';watch();render()}
 function watch(){const C=n=>fs.collection(n),L=(n,r)=>subs.push((r||C(n)).onSnapshot(x=>{S[n]=x.docs.map(d=>d.data()).sort((a,b)=>(a.t||0)-(b.t||0));render()},e=>console.warn(n,e.message)));
  L('menu');L('announce');
  if(me.role=='admin')['orders','inventory','waste','feedback','sales','users'].forEach(n=>L(n));
  else{L('orders',C('orders').where('uid','==',me.id));L('feedback',C('feedback').where('uid','==',me.id))}}
 const forgot=()=>{const e=$('input[name=email]').value;e?au.sendPasswordResetEmail(e).then(()=>toast('Reset link sent to '+e)).catch(()=>toast('Could not send reset link')):toast('Type your email first')};
 const sub=(e,fn)=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)),e.target)};
-const welcome=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:54px">🥗</div><h1>TELKRA GreenPlate</h1><p class="sub">Pre-order your meal. Less food wasted.</p></div>
-<div class="chips" style="justify-content:center"><span class="chip ${urole=='student'?'on':''}" onclick="urole='student';render()">Student</span><span class="chip ${urole=='admin'?'on':''}" onclick="urole='admin';render()">Canteen operator</span></div>
-<div class="card"><div class="chips"><span class="chip ${tab=='login'?'on':''}" onclick="tab='login';render()">Log in</span><span class="chip ${tab=='reg'?'on':''}" onclick="tab='reg';render()">Create account</span></div>
-<form onsubmit="sub(event,${tab=='login'?'login':'reg'})">
-${tab=='reg'?`<label>Full name</label><input name="name" required>${urole=='student'?'<label>Student ID</label><input name="sid" required>':'<label>Canteen access code</label><input name="code" required>'}`:''}
+let sent='',newU=null,regBusy=false,linkLogin=false;
+const hero=()=>`<div style="text-align:center"><div style="font-size:54px">🥗</div><h1>TELKRA GreenPlate</h1><p class="sub">Pre-order your meal. Less food wasted.</p></div>
+<div class="chips" style="justify-content:center"><span class="chip ${urole=='student'?'on':''}" onclick="urole='student';render()">Student</span><span class="chip ${urole=='admin'?'on':''}" onclick="urole='admin';render()">Canteen operator</span></div>`;
+const profileForm=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:48px">🥗</div><h2>Welcome! One last step</h2><p class="sub">${E(newU.email)}</p></div><div class="card"><form onsubmit="sub(event,saveProfile)"><label>Full name</label><input name="name" required><label>Student ID</label><input name="sid" required><button class="b w">Start ordering</button></form><button class="b s w" onclick="cancelProfile()">Use a different email</button></div></div>`;
+const studentCard=()=>sent?`<h3>Check your email 📬</h3><p>We sent a login link to <b>${E(sent)}</b>. Open it on this phone to sign in. It can take a minute, so check Spam too.</p><button class="b s w" onclick="sent='';render()">Use a different email</button>`
+ :`<form onsubmit="sub(event,studentLogin)"><label>Your email</label><input name="email" type="email" required autocomplete="email"><button class="b w">${FB?'Email me a login link':'Continue'}</button></form><p class="sub">${FB?'No password needed. We email you a one-tap login link. First time? You will add your name and student ID after.':'Demo: student@telkra.test (new emails create a new student).'}</p>`;
+const adminCard=()=>`<div class="chips"><span class="chip ${tab=='login'?'on':''}" onclick="tab='login';render()">Log in</span><span class="chip ${tab=='reg'?'on':''}" onclick="tab='reg';render()">Create account</span></div>
+<form onsubmit="sub(event,${tab=='login'?'login':'reg'})">${tab=='reg'?'<label>Full name</label><input name="name" required><label>Canteen access code</label><input name="code" required>':''}
 <label>Email</label><input name="email" type="email" required><label>Password</label><input name="pw" type="password" required>
-<button class="b w">${tab=='login'?'Log in':'Create account'}</button></form>${FB&&tab=='login'?'<p><a href="#" onclick="forgot();return false">Forgot password?</a></p>':''}
-${FB?'':`<p class="sub">Demo accounts: ${urole=='admin'?'canteen@telkra.test / admin123':'student@telkra.test / student123'}</p>`}</div></div>`;
+<button class="b w">${tab=='login'?'Log in':'Create account'}</button></form>${FB&&tab=='login'?'<p><a href="#" onclick="forgot();return false">Forgot password?</a></p>':''}${FB?'':'<p class="sub">Demo canteen account: canteen@telkra.test / admin123</p>'}`;
+const welcome=()=>newU?profileForm():`<div class="stu" style="padding-top:36px">${hero()}<div class="card">${urole=='student'?studentCard():adminCard()}</div></div>`;
+
+async function studentLogin(d){const email=d.email.trim().toLowerCase();
+ if(FB){try{await au.sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.gpEmail=email;sent=email;render()}catch(e){toast('Could not send the link: '+e.message)}return}
+ const u=S.users.find(x=>x.email==email&&x.role=='student');if(u){sessionStorage.gp=u.id;page='';return sync()}
+ newU={email};render()}
+async function saveProfile(d){const u={id:FB?newU.id:uid(),name:d.name.trim(),email:newU.email,role:'student',sid:d.sid.trim()};
+ if(FB){try{await fs.collection('users').doc(u.id).set(u);newU=null;await start(u.id)}catch(e){toast('Could not save: '+e.message)}return}
+ persist('users',u,false);sessionStorage.gp=u.id;newU=null;page='';sync()}
+function cancelProfile(){newU=null;FB&&au.signOut();render()}
 
 /* ===== SHARED LOGIC ===== */
 const pendingQty=id=>sum(S.orders.filter(o=>o.status=='Pending').flatMap(o=>o.items).filter(i=>i.id==id),i=>i.qty);
