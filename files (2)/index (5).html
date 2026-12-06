@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#245C3A"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<title>TELKRA GreenPlate</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#245C3A;--g2:#78B66B;--mint:#E6F2E8;--tx:#26332B;--bd:#d3e3d6;--mu:#6b7c70}
+*{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;color:var(--tx);background:#fff}
+h1,h2,h3,.lg{font-family:Poppins,sans-serif;margin:0 0 8px;color:var(--g)}
+input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--tx)}
+input[type=checkbox]{width:auto}label{display:block;font-size:13px;margin:10px 0 4px;font-weight:500}
+.b{background:var(--g);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:500}
+.b.s{background:var(--mint);color:var(--g)}.b.r{background:#fbe9e7;color:#b3261e}.b.sm{padding:5px 10px;font-size:13px}.b.w{width:100%;margin-top:12px}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.stat{background:var(--mint);border-radius:14px;padding:14px;font-size:13px}.stat b{display:block;font:700 22px Poppins;color:var(--g)}
+.adm{display:flex;min-height:100vh}
+aside{width:230px;background:var(--g);padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .lg{color:#fff;padding:0 8px 14px}
+aside a{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;color:#e6f2e8;cursor:pointer}
+aside a.on,aside a:hover{background:var(--g2);color:#fff}
+main{flex:1;padding:22px;min-width:0;background:#f6faf6}
+.stu{max-width:480px;margin:auto;padding:16px 16px 90px;min-height:100vh}
+nav.bn{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd)}
+nav.bn div{display:flex;max-width:480px;margin:auto}
+nav.bn a{flex:1;text-align:center;padding:8px 0;font-size:12px;color:var(--mu);cursor:pointer}
+nav.bn a.on{color:var(--g);font-weight:600}nav.bn a i{display:block;font-style:normal;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}.sc{overflow-x:auto}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar span{width:110px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar div{flex:1}.bar i{display:block;height:14px;background:var(--g2);border-radius:7px}
+.tag{padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--g);font-size:12px;white-space:nowrap}.tag.w{background:#fff3cd;color:#8a6100}.tag.x{background:#fbe9e7;color:#b3261e}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0}.chip{padding:6px 12px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap;cursor:pointer;background:#fff}.chip.on{background:var(--g);color:#fff}
+.it{display:flex;gap:12px;align-items:center}
+.em{width:64px;height:64px;border-radius:12px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;overflow:hidden;position:relative}
+.em img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.emp{text-align:center;color:var(--mu);padding:24px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{color:var(--mu);font-size:13px}
+#t{position:fixed;top:14px;left:50%;transform:translate(-50%,-90px);background:var(--g);color:#fff;padding:10px 18px;border-radius:99px;transition:.3s;z-index:9}#t.on{transform:translate(-50%,0)}
+@media(max-width:760px){.adm{display:block}aside{width:auto;height:auto;position:static;display:flex;overflow-x:auto;gap:4px;padding:10px}aside .lg{display:none}aside a{white-space:nowrap}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){#t{transition:none}}
+</style></head><body>
+<div id="t" role="status"></div><div id="app"><p style="padding:24px;font-family:sans-serif;color:#245C3A">Loading GreenPlate…</p></div><script>addEventListener("error",e=>{const a=document.getElementById("app");if(a&&a.textContent.startsWith("Loading"))a.innerHTML="<div style='padding:24px;font-family:sans-serif'><h3>Something went wrong</h3><p>"+String(e.message).replace(/</g,"&lt;")+"</p></div>"})</script>
+<script>
+/* ===== SETTINGS ===== */
+const FB={apiKey:"AIzaSyBCMH3t9rNn-Hubznj4fbOmtzuV2LNa8AI",authDomain:"greenplate-74935.firebaseapp.com",projectId:"greenplate-74935",storageBucket:"greenplate-74935.firebasestorage.app",messagingSenderId:"287713075759",appId:"1:287713075759:web:fc6ef1e9277b65c9ca9cda",measurementId:"G-SF7DN7YBB2"}; /* Paste your Firebase config object here to share data across phones. Leave null for single-device demo mode. */
+const ADMIN_CODE='GREEN2026'; /* Canteen operators need this code to register. CHANGE IT. */
+
+const COLS=['users','menu','orders','inventory','waste','feedback','sales','announce'];
+const CATS=['Rice Meals','Snacks','Beverages','Desserts','Other Meals'];
+const ST=['Pending','Confirmed','Preparing','Ready for Pickup','Completed','Cancelled'];
+const SLOTS=['07:30','09:30','12:00','15:30'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let S={},me=null,page='',urole='student',tab='login',cart={},cat='All',q='',rng='day',editId=null,editInv=null,fs=null,au=null,subs=[],done=null,rf='',rt='',lp=null;
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
+const M=n=>'₱'+(+n||0).toFixed(2),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const ago=n=>{const d=new Date(Date.now()-n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},td=()=>ago(0);
+const inR=d=>rng=='day'?d==td():rng=='week'?d>=ago(6):d>=ago(29);
+const toast=t=>{const e=$('#t');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)};
+const emp=t=>`<div class="emp">${t}</div>`;
+const sel=(n,opts,v)=>`<select name="${n}">${opts.map(o=>`<option ${o==v?'selected':''}>${E(o)}</option>`).join('')}</select>`;
+const bars=(l,f=v=>v)=>{if(!l.length||!l.some(x=>x[1]))return emp('No data yet');const m=Math.max(...l.map(x=>x[1]),1);return l.map(x=>`<div class="bar"><span>${E(x[0])}</span><div><i style="width:${x[1]/m*100}%"></i></div>${f(x[1])}</div>`).join('')};
+const tally=(l,k,v)=>{const t={};l.forEach(x=>t[k(x)]=(t[k(x)]||0)+v(x));return t};
+const topN=(t,n=5)=>Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,n);
+
+/* ===== DATA LAYER (localStorage demo, or Firebase Firestore) ===== */
+const ld=s=>new Promise((r,j)=>{const e=document.createElement('script');e.src=s;e.onload=r;e.onerror=()=>j(new Error('Could not load Firebase. Open this page in Chrome with an internet connection, and turn off ad blockers.'));setTimeout(()=>j(new Error('Firebase took too long to load. Check your internet connection.')),12000);document.head.appendChild(e)});
+function persist(c,o,r=true){const i=S[c].findIndex(x=>x.id==o.id);i<0?S[c].push(o):S[c][i]=o;
+ fs?fs.collection(c).doc(o.id).set(o).catch(e=>toast('Not saved: '+e.message)):localStorage['gp_'+c]=JSON.stringify(S[c]);r&&render()}
+function remove(c,id){S[c]=S[c].filter(x=>x.id!=id);fs?fs.collection(c).doc(id).delete().catch(e=>toast('Not deleted: '+e.message)):localStorage['gp_'+c]=JSON.stringify(S[c]);render()}
+function seed(){if(S.users.length)return;
+ S.users=[{id:'u1',name:'Canteen Admin',email:'canteen@telkra.test',pw:'admin123',role:'admin'},{id:'u2',name:'Juan Dela Cruz',email:'student@telkra.test',pw:'student123',role:'student',sid:'2026-0001'}];
+ const m=(n,d,c,p,s,e,f)=>({id:uid(),name:n,desc:d,cat:c,price:p,stock:s,emoji:e,img:'',day:'all',on:true,feat:!!f});
+ S.menu=[m('Chicken Adobo Rice','Adobo with garlic rice','Rice Meals',55,30,'🍛',1),m('Pancit Canton','Stir-fried noodles','Rice Meals',35,25,'🍜'),m('Banana Cue','Caramelized saba','Snacks',15,40,'🍌',1),m('Turon','Crispy banana roll','Snacks',15,30,'🥟'),m('Iced Tea','Fresh brewed','Beverages',20,40,'🧋'),m('Leche Flan','Creamy caramel custard','Desserts',25,15,'🍮')];
+ S.inventory=[['Rice','kg',40,10],['Chicken','kg',12,8],['Cooking oil','L',6,5],['Banana','pcs',60,30]].map(x=>({id:uid(),name:x[0],unit:x[1],qty:x[2],min:x[3],upd:td()}));
+ S.waste=[];[1,2,3].forEach(i=>S.menu.slice(0,4).forEach((x,j)=>{const p=30,s=22+((i+j)*3)%8;S.waste.push({id:uid(),date:ago(i),item:x.name,prep:p,sold:s,unsold:p-s,waste:p-s,reason:'Overproduction'})}));
+ COLS.forEach(c=>localStorage['gp_'+c]=JSON.stringify(S[c]))}
+async function init(){COLS.forEach(c=>S[c]=[]);
+ if(FB){const b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await ld(b+'app-compat.js');await ld(b+'auth-compat.js');await ld(b+'firestore-compat.js');
+  firebase.initializeApp(FB);fs=firebase.firestore();au=firebase.auth();
+  au.onAuthStateChanged(u=>{subs.forEach(f=>f());subs=[];if(!u){me=null;return render()}start(u.uid)})}
+ else{const L=()=>{COLS.forEach(c=>S[c]=JSON.parse(localStorage['gp_'+c]||'[]'));seed();sync()};L();addEventListener('storage',L)}
+ sync()}
+function sync(){if(!FB)me=S.users.find(u=>u.id==sessionStorage.gp)||null;render()}
+
+/* ===== AUTH ===== */
+function login(d){if(FB)return fbLogin(d);const u=S.users.find(x=>x.email==d.email.trim().toLowerCase()&&x.pw==d.pw&&x.role==urole);
+ if(!u)return toast('Wrong email, password or account type');sessionStorage.gp=u.id;page='';sync()}
+function reg(d){if(FB)return fbReg(d);const email=d.email.trim().toLowerCase();
+ if(S.users.some(x=>x.email==email))return toast('That email is already registered');
+ if(urole=='admin'&&d.code!=ADMIN_CODE)return toast('Invalid canteen access code');
+ if(d.pw.length<6)return toast('Password needs at least 6 characters');
+ const u={id:uid(),name:d.name.trim(),email,pw:d.pw,role:urole,sid:d.sid||''};persist('users',u,false);sessionStorage.gp=u.id;page='';sync()}
+function logout(){FB&&au.signOut();delete sessionStorage.gp;cart={};done=null;me=null;render()}
+async function fbLogin(d){let c;try{c=await au.signInWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast('Wrong email or password')}
+ const x=await fs.collection('users').doc(c.user.uid).get();if(x.exists&&x.data().role!=urole){toast('That is a '+(x.data().role=='admin'?'canteen':'student')+' account. Switch the account type above.');au.signOut()}}
+async function fbReg(d){let c;try{c=await au.createUserWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast(e.code=='auth/email-already-in-use'?'That email is already registered':e.code=='auth/weak-password'?'Password needs at least 6 characters':'Could not register: '+e.message)}
+ const u={id:c.user.uid,name:d.name.trim(),email:d.email.trim().toLowerCase(),role:urole,sid:d.sid||''};if(urole=='admin')u.code=d.code;
+ try{await fs.collection('users').doc(u.id).set(u);await start(u.id)}catch(e){await c.user.delete();toast(urole=='admin'?'Invalid canteen access code':'Could not create account')}}
+async function start(id){const d=await fs.collection('users').doc(id).get();if(!d.exists)return;me=d.data();urole=me.role;S.users=[me];page='';watch();render()}
+function watch(){const C=n=>fs.collection(n),L=(n,r)=>subs.push((r||C(n)).onSnapshot(x=>{S[n]=x.docs.map(d=>d.data()).sort((a,b)=>(a.t||0)-(b.t||0));render()},e=>console.warn(n,e.message)));
+ L('menu');L('announce');
+ if(me.role=='admin')['orders','inventory','waste','feedback','sales','users'].forEach(n=>L(n));
+ else{L('orders',C('orders').where('uid','==',me.id));L('feedback',C('feedback').where('uid','==',me.id))}}
+const forgot=()=>{const e=$('input[name=email]').value;e?au.sendPasswordResetEmail(e).then(()=>toast('Reset link sent to '+e)).catch(()=>toast('Could not send reset link')):toast('Type your email first')};
+const sub=(e,fn)=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)),e.target)};
+const welcome=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:54px">🥗</div><h1>TELKRA GreenPlate</h1><p class="sub">Pre-order your meal. Less food wasted.</p></div>
+<div class="chips" style="justify-content:center"><span class="chip ${urole=='student'?'on':''}" onclick="urole='student';render()">Student</span><span class="chip ${urole=='admin'?'on':''}" onclick="urole='admin';render()">Canteen operator</span></div>
+<div class="card"><div class="chips"><span class="chip ${tab=='login'?'on':''}" onclick="tab='login';render()">Log in</span><span class="chip ${tab=='reg'?'on':''}" onclick="tab='reg';render()">Create account</span></div>
+<form onsubmit="sub(event,${tab=='login'?'login':'reg'})">
+${tab=='reg'?`<label>Full name</label><input name="name" required>${urole=='student'?'<label>Student ID</label><input name="sid" required>':'<label>Canteen access code</label><input name="code" required>'}`:''}
+<label>Email</label><input name="email" type="email" required><label>Password</label><input name="pw" type="password" required>
+<button class="b w">${tab=='login'?'Log in':'Create account'}</button></form>${FB&&tab=='login'?'<p><a href="#" onclick="forgot();return false">Forgot password?</a></p>':''}
+${FB?'':`<p class="sub">Demo accounts: ${urole=='admin'?'canteen@telkra.test / admin123':'student@telkra.test / student123'}</p>`}</div></div>`;
+
+/* ===== SHARED LOGIC ===== */
+const pendingQty=id=>sum(S.orders.filter(o=>o.status=='Pending').flatMap(o=>o.items).filter(i=>i.id==id),i=>i.qty);
+const avail=m=>Math.max(0,m.stock-pendingQty(m.id));
+const sched=m=>m.on&&(m.day=='all'||+m.day==new Date().getDay());
+function setStatus(id,s){const o=S.orders.find(x=>x.id==id);
+ const adj=k=>o.items.forEach(i=>{const m=S.menu.find(x=>x.id==i.id);if(m){m.stock=Math.max(0,m.stock+k*i.qty);m.pop=Math.max(0,(m.pop||0)-k*i.qty);persist('menu',m,false)}});
+ if(s!='Pending'&&s!='Cancelled'&&!o.deducted){if(o.items.some(i=>(S.menu.find(x=>x.id==i.id)||{stock:0}).stock<i.qty)){toast('Not enough stock for '+o.ref+'. Update the menu stock first.');return render()}adj(-1);o.deducted=true}
+ if(s=='Cancelled'&&o.deducted){adj(1);o.deducted=false}
+ o.status=s;o.seen=me.role=='student';persist('orders',o);toast('Order '+o.ref+': '+s)}
+const csv=(name,rows)=>{const t=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name+'.csv';a.click()};
+
+/* ===== ADMIN PAGES ===== */
+const AP={
+overview(){const W=S.waste.filter(w=>inR(w.date)),O=S.orders.filter(o=>inR(o.date)),C=O.filter(o=>o.status=='Completed');
+ const t=tally(O.filter(o=>o.status!='Cancelled').flatMap(o=>o.items),i=>i.name,i=>i.qty);
+ const d7=[...Array(7)].map((_,i)=>ago(6-i));
+ return`<div class="row"><h2>Overview</h2><select style="width:auto" onchange="rng=this.value;render()">${[['day','Today'],['week','Last 7 days'],['month','Last 30 days']].map(x=>`<option value="${x[0]}" ${rng==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
+ <div class="card"><h3>Announcement for students</h3><form onsubmit="sub(event,saveAnn)"><input name="text" placeholder="e.g. Pre-order before 9:00 AM for lunch" required><button class="b w">Post announcement</button></form>${S.announce.slice().reverse().slice(0,3).map(a=>`<div class="row sub" style="margin-top:8px"><span>${E(a.text)}</span><button class="b r sm" onclick="remove('announce','${a.id}')">✕</button></div>`).join('')}</div><div class="grid">${[['Meals prepared',sum(W,w=>w.prep)],['Meals sold',sum(W,w=>w.sold)],['Pre-orders',O.length],['Unsold meals',sum(W,w=>w.unsold)],['Food waste',sum(W,w=>w.waste)],['Sales revenue',M(sum(C,o=>o.total)+sum(S.sales.filter(s=>inR(s.date)),s=>s.total))]].map(x=>`<div class="stat">${x[0]}<b>${x[1]}</b></div>`).join('')}</div>
+ <div class="card"><h3>Daily sales (7 days)</h3>${bars(d7.map(d=>[d.slice(5),sum(S.orders.filter(o=>o.date==d&&o.status=='Completed'),o=>o.total)+sum(S.sales.filter(s=>s.date==d),s=>s.total)]),M)}</div>
+ <div class="card"><h3>Food waste trend (7 days)</h3>${bars(d7.map(d=>[d.slice(5),sum(S.waste.filter(w=>w.date==d),w=>w.waste)]))}</div>
+ <div class="two"><div class="card"><h3>Most popular</h3>${bars(topN(t))}</div><div class="card"><h3>Least popular</h3>${bars(S.menu.map(m=>[m.name,t[m.name]||0]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>[x[0],x[1]+.001]),v=>Math.floor(v))}</div></div>
+ <div class="card"><h3>Recent orders</h3>${AP.tbl(S.orders.slice(-5).reverse())}</div>`},
+tbl:l=>l.length?`<div class="sc"><table><tr><th>Ref</th><th>Student</th><th>Items</th><th>Total</th><th>Status</th></tr>${l.map(o=>`<tr><td>${o.ref}</td><td>${E(o.name)}</td><td>${o.items.map(i=>i.qty+'× '+E(i.name)).join(', ')}</td><td>${M(o.total)}</td><td>${o.status}</td></tr>`).join('')}</table></div>`:emp('No orders yet'),
+menu(){const x=S.menu.find(m=>m.id==editId)||{cat:CATS[0],day:'all',on:true};
+ return`<h2>Menu management</h2><div class="card"><h3>${editId?'Edit meal':'Add meal'}</h3><form onsubmit="sub(event,saveMenu)">
+ <div class="two"><div><label>Name</label><input name="name" required value="${E(x.name)}"></div><div><label>Category</label>${sel('cat',CATS,x.cat)}</div>
+ <div><label>Price (₱)</label><input name="price" type="number" min="0" step="0.5" required value="${x.price??''}"></div><div><label>Available quantity</label><input name="stock" type="number" min="0" required value="${x.stock??''}"></div>
+ <div><label>Emoji icon</label><input name="emoji" maxlength="4" value="${E(x.emoji||'🍽️')}"></div><div><label>Photo</label><input type="file" accept="image/*" onchange="pic(this)"><input type="hidden" name="img" id="img" value="${E(x.img)}"></div>
+ <div><label>Serve on</label><select name="day"><option value="all">Every school day</option>${[1,2,3,4,5].map(d=>`<option value="${d}" ${x.day==d?'selected':''}>${DAYS[d]} only</option>`).join('')}</select></div></div>
+ <label>Description</label><input name="desc" value="${E(x.desc)}">
+ <label><input type="checkbox" name="on" ${x.on?'checked':''}> Available to students</label><label><input type="checkbox" name="feat" ${x.feat?'checked':''}> Featured meal</label>
+ <button class="b w">Save meal</button>${editId?'<button type="button" class="b s w" onclick="editId=null;render()">Cancel edit</button>':''}</form></div>
+ <div class="card">${S.menu.length?`<div class="sc"><table><tr><th>Meal</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>${S.menu.map(m=>`<tr><td>${m.emoji||''} ${E(m.name)} ${m.on?'':'<span class="tag x">hidden</span>'}</td><td>${m.cat}</td><td>${M(m.price)}</td><td>${m.stock}</td><td><button class="b s sm" onclick="editId='${m.id}';render();scrollTo(0,0)">Edit</button> <button class="b r sm" onclick="confirm('Delete this meal?')&&remove('menu','${m.id}')">Delete</button></td></tr>`).join('')}</table></div>`:emp('No meals yet. Add your first meal above.')}</div>`},
+orders(){const l=S.orders.slice().reverse();
+ return`<h2>Student pre-orders</h2><div class="card">${l.length?`<div class="sc"><table><tr><th>Ref</th><th>Student</th><th>Meals</th><th>Pickup</th><th>Total</th><th>Status</th></tr>${l.map(o=>`<tr><td>${o.ref}<div class="sub">${o.date}</div></td><td>${E(o.name)}<div class="sub">${E(o.sid)}</div></td><td>${o.items.map(i=>i.qty+'× '+E(i.name)).join('<br>')}</td><td>${o.pd}<br>${o.pt}</td><td>${M(o.total)}</td><td><select onchange="setStatus('${o.id}',this.value)">${ST.map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`:emp('No student orders yet. They will show up here as soon as students pre-order.')}</div>`},
+inventory(){const x=S.inventory.find(i=>i.id==editInv)||{unit:'kg'};const low=S.inventory.filter(i=>i.qty<=i.min);
+ return`<h2>Inventory</h2>${low.length?`<div class="card" style="background:#fff3cd">⚠️ Low stock: ${low.map(i=>E(i.name)).join(', ')}</div>`:''}
+ <div class="card"><form onsubmit="sub(event,saveInv)"><div class="two"><div><label>Ingredient</label><input name="name" required value="${E(x.name)}"></div><div><label>Unit</label>${sel('unit',['kg','g','L','pcs','packs'],x.unit)}</div>
+ <div><label>Current stock</label><input name="qty" type="number" min="0" step="any" required value="${x.qty??''}"></div><div><label>Minimum level</label><input name="min" type="number" min="0" step="any" required value="${x.min??''}"></div></div><button class="b w">${editInv?'Update':'Add'} ingredient</button></form></div>
+ <div class="card">${S.inventory.length?`<div class="sc"><table><tr><th>Ingredient</th><th>Stock</th><th>Min</th><th>Status</th><th>Updated</th><th></th></tr>${S.inventory.map(i=>`<tr><td>${E(i.name)}</td><td>${i.qty} ${i.unit}</td><td>${i.min}</td><td><span class="tag ${i.qty<=i.min?'x':''}">${i.qty<=i.min?'Low stock':'OK'}</span></td><td>${i.upd}</td><td><button class="b s sm" onclick="editInv='${i.id}';render();scrollTo(0,0)">Edit</button> <button class="b r sm" onclick="remove('inventory','${i.id}')">✕</button></td></tr>`).join('')}</table></div>`:emp('No ingredients tracked yet.')}</div>`},
+waste(){const W=S.waste.slice().sort((a,b)=>b.date.localeCompare(a.date));
+ return`<h2>Food waste monitoring</h2><div class="card"><form onsubmit="sub(event,saveWaste)"><div class="two"><div><label>Food item</label><select name="item">${S.menu.map(m=>`<option>${E(m.name)}</option>`).join('')}</select></div><div><label>Date</label><input name="date" type="date" value="${td()}" required></div>
+ <div><label>Quantity prepared</label><input name="prep" type="number" min="0" required></div><div><label>Quantity sold</label><input name="sold" type="number" min="0" required></div>
+ <div><label>Estimated waste (blank = unsold)</label><input name="waste" type="number" min="0"></div><div><label>Reason</label>${sel('reason',['Overproduction','Low demand','Spoiled','Dropped / damaged','Other'])}</div></div>
+ <p class="sub">Unsold = prepared − sold (calculated automatically).</p><button class="b w">Record</button></form></div>
+ <div class="grid"><div class="stat">Total unsold<b>${sum(S.waste,w=>w.unsold)}</b></div><div class="stat">Total waste<b>${sum(S.waste,w=>w.waste)}</b></div></div>
+ <div class="two"><div class="card"><h3>Most wasted items</h3>${bars(topN(tally(S.waste,w=>w.item,w=>w.waste)))}</div><div class="card"><h3>Monthly waste</h3>${bars(topN(tally(S.waste,w=>w.date.slice(0,7),w=>w.waste),6))}</div></div>
+ <div class="card">${W.length?`<div class="sc"><table><tr><th>Date</th><th>Item</th><th>Prep</th><th>Sold</th><th>Unsold</th><th>Waste</th><th>Reason</th></tr>${W.slice(0,30).map(w=>`<tr><td>${w.date}</td><td>${E(w.item)}</td><td>${w.prep}</td><td>${w.sold}</td><td>${w.unsold}</td><td>${w.waste}</td><td>${E(w.reason)}</td></tr>`).join('')}</table></div>`:emp('No waste records yet.')}</div>`},
+forecast(){const act=S.orders.filter(o=>['Pending','Confirmed','Preparing','Ready for Pickup'].includes(o.status));
+ const rows=S.menu.map(m=>{const h=S.waste.filter(w=>w.item==m.name),prev=h.length?Math.round(sum(h,w=>w.sold)/h.length):0,pre=sum(act.flatMap(o=>o.items).filter(i=>i.id==m.id),i=>i.qty),extra=Math.max(0,Math.round(prev*1.1)-pre);return[m.name,prev,pre,extra,pre+extra]});
+ return`<h2>Demand forecast</h2><p class="sub">These are estimates, not guaranteed demand. Method: average past sales per day + 10%, minus meals already pre-ordered. Accuracy improves as you record more food waste data.</p>
+ <div class="card">${rows.length?`<div class="sc"><table><tr><th>Food item</th><th>Avg. past sales</th><th>Pre-orders</th><th>Extra demand (est.)</th><th>Suggested prep</th></tr>${rows.map(r=>`<tr><td>${E(r[0])}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><b>${r[4]}</b></td></tr>`).join('')}</table></div>`:emp('Add meals to see forecasts.')}</div>`},
+insights(){const fb=S.feedback,mn=S.menu.reduce((a,m)=>(a[m.id]=m,a),{});
+ const rt=tally(fb.filter(f=>f.meal),f=>f.meal,f=>f.rating),rc=tally(fb.filter(f=>f.meal),f=>f.meal,f=>1);
+ const ordCat=tally(S.orders.filter(o=>o.status!='Cancelled').flatMap(o=>o.items),i=>(mn[i.id]||{}).cat||'Other Meals',i=>i.qty);
+ return`<h2>Student food preferences</h2><div class="grid"><div class="stat">Satisfaction (avg. rating)<b>${fb.filter(f=>f.rating).length?(sum(fb,f=>f.rating)/fb.filter(f=>f.rating).length).toFixed(1)+' / 5':'—'}</b></div><div class="stat">Feedback received<b>${fb.length}</b></div></div>
+ <div class="two"><div class="card"><h3>Best-rated meals</h3>${bars(Object.entries(rt).map(([k,v])=>[(mn[k]||{}).name||'?',v/rc[k]]).sort((a,b)=>b[1]-a[1]).slice(0,6),v=>v.toFixed(1)+'★')}</div>
+ <div class="card"><h3>Most ordered categories</h3>${bars(topN(ordCat))}</div></div>
+ <div class="card"><h3>Preferred categories</h3>${bars(topN(tally(fb.flatMap(f=>f.cats||[]),c=>c,c=>1)))}</div>
+ <div class="card"><h3>Suggestions and new meal ideas</h3>${fb.filter(f=>f.rec||f.sugg||f.comment).length?fb.slice().reverse().map(f=>`<p>${f.rec?`<b>Meal idea:</b> ${E(f.rec)}<br>`:''}${f.sugg?`<b>Suggestion:</b> ${E(f.sugg)}<br>`:''}${f.comment?`<b>Comment:</b> ${E(f.comment)}`:''}</p>`).join(''):emp('No feedback yet.')}</div>`},
+reports(){const f=o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt),C=S.orders.filter(o=>o.status=='Completed'&&f(o)),Ws=S.sales.filter(f);
+ return`<h2>Reports</h2><div class="card"><div class="two"><div><label>From</label><input type="date" value="${rf}" onchange="rf=this.value;render()"></div><div><label>To</label><input type="date" value="${rt}" onchange="rt=this.value;render()"></div></div>
+ <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="b s sm" onclick="dl('sales')">⬇ Sales</button><button class="b s sm" onclick="dl('waste')">⬇ Food waste</button><button class="b s sm" onclick="dl('inventory')">⬇ Inventory</button></div></div>
+ <div class="grid"><div class="stat">Revenue<b>${M(sum(C,o=>o.total)+sum(Ws,w=>w.total))}</b></div><div class="stat">Completed orders<b>${C.length}</b></div><div class="stat">Walk-in sales<b>${M(sum(Ws,w=>w.total))}</b></div></div>
+ <div class="card"><h3>Record walk-in sale</h3><form onsubmit="sub(event,saveSale)"><div class="two"><div><label>Meal</label><select name="item">${S.menu.map(m=>`<option value="${m.id}">${E(m.name)} (${m.stock} left)</option>`).join('')}</select></div><div><label>Quantity</label><input name="qty" type="number" min="1" required></div></div><button class="b w">Record sale</button></form></div>
+ <div class="two"><div class="card"><h3>Revenue by day</h3>${bars(Object.entries(tally(C.concat(Ws),o=>o.date,o=>o.total)).sort().slice(-10),M)}</div><div class="card"><h3>Best-selling items</h3>${bars(topN(tally(C.flatMap(o=>o.items).concat(Ws.map(w=>({name:w.item,qty:w.qty}))),i=>i.name,i=>i.qty)))}</div></div>`}
+};
+function saveMenu(d,f){const o=S.menu.find(x=>x.id==editId)||{id:uid()};
+ Object.assign(o,{name:d.name.trim(),desc:d.desc,cat:d.cat,price:+d.price,stock:+d.stock,emoji:d.emoji,img:d.img,day:d.day,on:!!d.on,feat:!!d.feat});editId=null;persist('menu',o);toast('Meal saved')}
+function pic(f){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);$('#img').value=c.toDataURL('image/jpeg',.7);toast('Photo ready. Tap Save meal.')};i.src=r.result};r.readAsDataURL(f.files[0])}
+function saveAnn(d,f){persist('announce',{id:uid(),text:d.text.trim(),date:td(),t:Date.now()});toast('Announcement posted')}
+function saveSale(d){const m=S.menu.find(x=>x.id==d.item),n=+d.qty;if(n>m.stock)return toast('Only '+m.stock+' left in stock');m.stock-=n;m.pop=(m.pop||0)+n;persist('menu',m,false);persist('sales',{id:uid(),date:td(),item:m.name,qty:n,total:m.price*n,t:Date.now()});toast('Walk-in sale recorded')}
+function saveInv(d){const o=S.inventory.find(x=>x.id==editInv)||{id:uid()};Object.assign(o,{name:d.name.trim(),unit:d.unit,qty:+d.qty,min:+d.min,upd:td()});editInv=null;persist('inventory',o);toast('Inventory saved')}
+function saveWaste(d,f){const p=+d.prep,s=+d.sold;if(s>p)return toast('Sold cannot be more than prepared');const u=p-s;
+ persist('waste',{id:uid(),date:d.date,item:d.item,prep:p,sold:s,unsold:u,waste:d.waste===''?u:+d.waste,reason:d.reason});toast('Waste record saved')}
+function dl(k){const f=o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt);
+ if(k=='sales')csv('sales',[['Ref','Date','Student','Items','Total']].concat(S.orders.filter(o=>o.status=='Completed'&&f(o)).map(o=>[o.ref,o.date,o.name,o.items.map(i=>i.qty+'x '+i.name).join('; '),o.total]).concat(S.sales.filter(f).map(w=>['walk-in',w.date,'Walk-in',w.qty+'x '+w.item,w.total]))));
+ if(k=='waste')csv('food-waste',[['Date','Item','Prepared','Sold','Unsold','Waste','Reason']].concat(S.waste.filter(f).map(w=>[w.date,w.item,w.prep,w.sold,w.unsold,w.waste,w.reason])));
+ if(k=='inventory')csv('inventory',[['Ingredient','Stock','Unit','Minimum','Updated']].concat(S.inventory.map(i=>[i.name,i.qty,i.unit,i.min,i.upd])))}
+
+/* ===== STUDENT PAGES ===== */
+const card=m=>{const a=avail(m),n=cart[m.id]||0;return`<div class="card it"><div class="em">${m.emoji||'🍽️'}${m.img?`<img src="${E(m.img)}" alt="" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><b>${E(m.name)}</b><div class="sub">${E(m.desc)}</div><div class="row"><b>${M(m.price)}</b>${a>0?`<span class="tag ${a<6?'w':''}">${a} left</span>`:'<span class="tag x">Sold out</span>'}</div></div>${a>0?`<div style="display:flex;gap:6px;align-items:center"><button class="b s sm" aria-label="Remove one" onclick="cq('${m.id}',-1)">−</button>${n}<button class="b sm" aria-label="Add one" onclick="cq('${m.id}',1)">+</button></div>`:''}</div>`};
+const today=()=>S.menu.filter(sched);
+const mlist=()=>{const l=today().filter(m=>(cat=='All'||m.cat==cat)&&m.name.toLowerCase().includes(q.toLowerCase()));return l.length?l.map(card).join(''):emp(today().length?'No meals match your search.':'No meals on the menu today. Check back soon.')};
+function cq(id,d){const m=S.menu.find(x=>x.id==id),n=(cart[id]||0)+d;if(n>avail(m))return toast('Only '+avail(m)+' left');n<=0?delete cart[id]:cart[id]=n;render()}
+function place(d){const items=Object.entries(cart).map(([id,qty])=>{const m=S.menu.find(x=>x.id==id);return{id,name:m.name,price:m.price,qty,ok:m.on&&qty<=avail(m)}});
+ if(!items.length)return toast('Your order is empty');if(items.some(i=>!i.ok)){toast('Some meals are no longer available');return render()}
+ const o={id:uid(),ref:'GP-'+Math.floor(1000+Math.random()*9000),uid:me.id,name:me.name,sid:me.sid,items:items.map(({ok,...i})=>i),total:sum(items,i=>i.price*i.qty),date:td(),pd:d.pd,pt:d.pt,status:'Pending',deducted:false,seen:true,t:Date.now()};
+ cart={};done=o;persist('orders',o)}
+function saveFb(d,f){const fd=new FormData(f);persist('feedback',{t:Date.now(),id:uid(),uid:me.id,name:me.name,date:td(),meal:d.meal,rating:+d.rating||0,comment:d.comment,rec:d.rec,sugg:d.sugg,cats:fd.getAll('cats')});f.reset();toast('Thanks for your feedback!')}
+const SP={
+home(){const pop=S.menu.filter(m=>sched(m)&&m.pop>0).sort((a,b)=>b.pop-a.pop).slice(0,3);
+ return`<h2>Hi, ${E(me.name.split(' ')[0])}! 👋</h2><p class="sub">Pre-order today so the canteen cooks only what's needed.</p>${S.announce.slice().reverse().slice(0,3).map(a=>`<div class="card" style="background:var(--mint)">📢 ${E(a.text)}</div>`).join('')}<button class="b w" style="margin:0 0 14px" onclick="nav('menu')">Pre-order a meal</button>
+ <h3>Featured</h3>${today().filter(m=>m.feat).map(card).join('')||emp('No featured meals today.')}
+ <h3>Popular</h3>${pop.map(card).join('')||emp('Popular meals will show up once orders come in.')}
+ <h3>Today's menu</h3>${today().map(card).join('')||emp('No meals on the menu today.')}`},
+menu(){if(done){const o=done;return`<div class="card" style="text-align:center"><div style="font-size:48px">✅</div><h2>Order placed!</h2><p>Reference <b>${o.ref}</b></p><p>${o.items.map(i=>i.qty+'× '+E(i.name)).join('<br>')}</p><p><b>${M(o.total)}</b><br>Pickup: ${o.pd}, ${o.pt}</p><button class="b w" onclick="done=null;nav('orders')">View my orders</button><button class="b s w" onclick="done=null;render()">Order more</button></div>`}
+ const n=Object.keys(cart),tot=sum(n,id=>cart[id]*S.menu.find(m=>m.id==id).price);
+ return`<h2>Menu</h2><input placeholder="Search meals" value="${E(q)}" oninput="q=this.value;$('#ml').innerHTML=mlist()"><div class="chips">${['All',...CATS].map(c=>`<span class="chip ${cat==c?'on':''}" onclick="cat='${c}';render()">${c}</span>`).join('')}</div><div id="ml">${mlist()}</div>
+ ${n.length?`<div class="card" style="border-color:var(--g)"><h3>Order summary</h3>${n.map(id=>{const m=S.menu.find(x=>x.id==id);return`<div class="row"><span>${cart[id]}× ${E(m.name)}</span><span>${M(cart[id]*m.price)}</span></div>`}).join('')}<div class="row"><b>Total</b><b>${M(tot)}</b></div>
+ <form onsubmit="sub(event,place)"><div class="two"><div><label>Pickup date</label><input type="date" name="pd" min="${td()}" value="${td()}" required></div><div><label>Pickup time</label><select name="pt">${SLOTS.map(s=>`<option>${s}</option>`).join('')}</select></div></div><button class="b w">Submit pre-order</button></form></div>`:''}`},
+orders(){const l=S.orders.filter(o=>o.uid==me.id).reverse();
+ return`<h2>My orders</h2>${l.length?l.map(o=>`<div class="card"><div class="row"><b>${o.ref}</b><span class="tag ${o.status=='Cancelled'?'x':o.status=='Ready for Pickup'?'w':''}">${o.status}</span></div><p>${o.items.map(i=>i.qty+'× '+E(i.name)).join('<br>')}</p><div class="row sub"><span>Ordered ${o.date}</span><span>Pickup ${o.pd} ${o.pt}</span></div><b>${M(o.total)}</b>${o.status=='Pending'?`<br><button class="b r sm" style="margin-top:8px" onclick="setStatus('${o.id}','Cancelled')">Cancel order</button>`:''}</div>`).join(''):emp('No orders yet. Your pre-orders will show up here.')}`},
+feedback(){return`<h2>Feedback</h2><div class="card"><form onsubmit="sub(event,saveFb)"><label>Meal (optional)</label><select name="meal"><option value="">General feedback</option>${S.menu.map(m=>`<option value="${m.id}">${E(m.name)}</option>`).join('')}</select>
+ <label>Rating</label><select name="rating"><option value="">No rating</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}</option>`).join('')}</select>
+ <label>Comment</label><textarea name="comment" rows="2"></textarea><label>Meal you want added</label><input name="rec">
+ <label>Food categories you prefer</label>${CATS.map(c=>`<label style="font-weight:400"><input type="checkbox" name="cats" value="${c}"> ${c}</label>`).join('')}
+ <label>Suggestions for the canteen</label><textarea name="sugg" rows="2"></textarea><button class="b w">Send feedback</button></form></div>`},
+profile(){const fb=S.feedback.filter(f=>f.uid==me.id).flatMap(f=>f.cats||[]);
+ return`<h2>My profile</h2><div class="card"><p><b>${E(me.name)}</b></p><p class="sub">Student ID: ${E(me.sid)}<br>Email: ${E(me.email)}</p><p>Orders placed: <b>${S.orders.filter(o=>o.uid==me.id).length}</b></p><p>Food preferences: ${[...new Set(fb)].join(', ')||'<span class="sub">None yet. Add some in Feedback.</span>'}</p><button class="b r w" onclick="logout()">Log out</button></div>`}
+};
+function nav(p){page=p;if(me&&me.role=='student')S.orders.filter(o=>o.uid==me.id&&!o.seen&&p=='orders').forEach(o=>{o.seen=true;persist('orders',o,false)});render();scrollTo(0,0)}
+
+/* ===== RENDER (urole-gated: each urole only ever gets its own pages) ===== */
+function render(){const A=$('#app');
+ if(!me){A.innerHTML=welcome();return}
+ if(me.role=='admin'){if(!AP[page])page='overview';
+  const pend=S.orders.filter(o=>o.status=='Pending').length,low=S.inventory.filter(i=>i.qty<=i.min).length;
+  if(lp!==null&&pend>lp)toast('New student order received');lp=pend;
+  const L=[['overview','📊','Overview'],['menu','🍱','Menu'],['orders','🧾','Orders',pend],['inventory','📦','Inventory',low],['waste','♻️','Food waste'],['forecast','📈','Forecast'],['insights','💬','Preferences'],['reports','📄','Reports']];
+  A.innerHTML=`<div class="adm"><aside><div class="lg">🥗 GreenPlate</div>${L.map(x=>`<a class="${page==x[0]?'on':''}" onclick="nav('${x[0]}')"><span>${x[1]} ${x[2]}</span>${x[3]?`<span class="tag x">${x[3]}</span>`:''}</a>`).join('')}<a onclick="logout()">🚪 Log out</a></aside><main>${AP[page]()}</main></div>`}
+ else{if(!SP[page])page='home';const unseen=S.orders.filter(o=>o.uid==me.id&&!o.seen).length;
+  const L=[['home','🏠','Home'],['menu','🍽️','Menu'],['orders','🧾','Orders'],['feedback','⭐','Feedback'],['profile','👤','Profile']];
+  A.innerHTML=`<div class="stu">${unseen&&page!='orders'?`<div class="card" style="background:var(--mint);cursor:pointer" onclick="nav('orders')">🔔 Your order status was updated. Tap to view.</div>`:''}${SP[page]()}</div><nav class="bn"><div>${L.map(x=>`<a class="${page==x[0]?'on':''}" onclick="nav('${x[0]}')"><i>${x[1]}</i>${x[2]}</a>`).join('')}</div></nav>`}}
+init().catch(e=>{$('#app').innerHTML='<div style="padding:24px;font-family:sans-serif"><h3>Could not start GreenPlate</h3><p>'+E(e.message)+'</p></div>'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
