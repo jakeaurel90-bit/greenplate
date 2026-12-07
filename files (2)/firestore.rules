@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    // true when the signed-in canteen operator owns the store with id s
+    function owns(s) { return s != null && isAdmin() && get(/databases/$(db)/documents/stores/$(s)).data.owner == request.auth.uid; }
+    function newOwn() { return owns(request.resource.data.get('store', null)); }
+    function oldOwn() { return owns(resource.data.get('store', null)); }
+
+    match /users/{u} {
+      allow read: if signedIn() && (request.auth.uid == u || isAdmin());
+      allow create: if request.auth.uid == u && (
+        request.resource.data.role == 'student' ||
+        (request.resource.data.role == 'admin' &&
+         request.resource.data.code == get(/databases/$(db)/documents/config/admin).data.code));
+      allow update: if request.auth.uid == u && request.resource.data.role == resource.data.role;
+    }
+
+    // One store per canteen operator: the store id is the operator's user id.
+    match /stores/{s} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && s == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow update: if isAdmin() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid;
+      allow delete: if isAdmin() && resource.data.owner == request.auth.uid;
+    }
+
+    // Students can see menus and announcements. Only the store's owner can change them.
+    match /menu/{i} {
+      allow read: if signedIn();
+      allow create: if newOwn();
+      allow update: if newOwn() && oldOwn();
+      allow delete: if oldOwn();
+    }
+    match /announce/{i} {
+      allow read: if signedIn();
+      allow create: if newOwn();
+      allow update: if newOwn() && oldOwn();
+      allow delete: if oldOwn();
+    }
+
+    // Private to the store's owner.
+    match /inventory/{i} {
+      allow read: if oldOwn();
+      allow create: if newOwn();
+      allow update: if newOwn() && oldOwn();
+      allow delete: if oldOwn();
+    }
+    match /waste/{i} {
+      allow read: if oldOwn();
+      allow create: if newOwn();
+      allow update: if newOwn() && oldOwn();
+      allow delete: if oldOwn();
+    }
+    match /sales/{i} {
+      allow read: if oldOwn();
+      allow create: if newOwn();
+      allow update: if newOwn() && oldOwn();
+      allow delete: if oldOwn();
+    }
+
+    match /feedback/{i} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || oldOwn());
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(db)/documents/stores/$(request.resource.data.store));
+    }
+
+    match /orders/{o} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || oldOwn());
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && exists(/databases/$(db)/documents/stores/$(request.resource.data.store));
+      allow update: if (oldOwn() && request.resource.data.store == resource.data.store)
+        || (resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.store == resource.data.store
+          && request.resource.data.total == resource.data.total
+          && request.resource.data.deducted == resource.data.deducted
+          && (request.resource.data.status == resource.data.status
+              || (resource.data.status == 'Pending' && request.resource.data.status == 'Cancelled')));
+    }
+    // config/admin holds the canteen access code. No rule = clients cannot read it.
+  }
+}
