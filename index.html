@@ -138,7 +138,8 @@ async function saveProfile(d){const u={id:FB?newU.id:uid(),name:d.name.trim(),em
 function cancelProfile(){newU=null;FB&&au.signOut();render()}
 
 /* ===== SHARED LOGIC ===== */
-const DEF={store1:{id:'store1',name:'Store 1',desc:'Tap to see the menu',emoji:'🏪',open:true},store2:{id:'store2',name:'Store 2',desc:'Tap to see the menu',emoji:'🛒',open:true}};
+const STORE_COUNT=3; /* How many stores exist. Raise this number to add more stores (3 = Store 1, Store 2, Store 3). */
+const DEF={};for(let i=1;i<=STORE_COUNT;i++)DEF['store'+i]={id:'store'+i,name:'Store '+i,desc:'Tap to see the menu',emoji:['🏪','🛒','🍴','🥗','☕','🍔','🥤','🍕'][i-1]||'🏪',open:true};
 const STORES=()=>Object.keys(DEF).map(k=>({...DEF[k],...(S['stores'].find(x=>x.id==k)||{})}));
 const myStore=()=>STORES().find(x=>x.id==me.store);
 const SID=()=>me?(me.role=='admin'?me.store:cs):null;
