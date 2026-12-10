@@ -48,6 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 /* ===== SETTINGS ===== */
 const FB={apiKey:"AIzaSyBCMH3t9rNn-Hubznj4fbOmtzuV2LNa8AI",authDomain:"greenplate-74935.firebaseapp.com",projectId:"greenplate-74935",storageBucket:"greenplate-74935.firebasestorage.app",messagingSenderId:"287713075759",appId:"1:287713075759:web:fc6ef1e9277b65c9ca9cda",measurementId:"G-SF7DN7YBB2"}; /* Paste your Firebase config object here to share data across phones. Leave null for single-device demo mode. */
 const ADMIN_CODE='GREEN2026'; /* Canteen operators need this code to register. CHANGE IT. */
+const SUPER_CODE='ADMIN2026'; /* Demo mode only. With Firebase, the admin code lives in Firestore at config/superadmin. */
 
 const COLS=['users','menu','orders','inventory','waste','feedback','sales','announce','stores'];
 const CATS=['Rice Meals','Snacks','Beverages','Desserts','Other Meals'];
@@ -73,12 +74,12 @@ function persist(c,o,r=true){const i=S[c].findIndex(x=>x.id==o.id);i<0?S[c].push
  fs?fs.collection(c).doc(o.id).set(o).catch(e=>toast('Not saved: '+e.message)):localStorage['gp_'+c]=JSON.stringify(S[c]);r&&render()}
 function remove(c,id){S[c]=S[c].filter(x=>x.id!=id);fs?fs.collection(c).doc(id).delete().catch(e=>toast('Not deleted: '+e.message)):localStorage['gp_'+c]=JSON.stringify(S[c]);render()}
 function seed(){if(S.users.length)return;
- S.users=[{id:'u1',name:'Canteen Admin',email:'canteen@telkra.test',pw:'admin123',role:'admin',store:'store1'},{id:'u2',name:'Juan Dela Cruz',email:'student@telkra.test',pw:'student123',role:'student',sid:'2026-0001'},{id:'u3',name:'Campus Cafe Owner',email:'cafe@telkra.test',pw:'admin123',role:'admin',store:'store2'}];
- S.stores=[{id:'store1',owner:'u1',name:'Store 1',desc:'Rice meals, snacks and drinks',emoji:'🍱',open:true,t:1},{id:'store2',owner:'u3',name:'Store 2',desc:'Coffee, pastries and light bites',emoji:'☕',open:true,t:2}];
- const m=(n,d,c,p,s,e,f)=>({id:uid(),store:'store1',name:n,desc:d,cat:c,price:p,stock:s,emoji:e,img:'',day:'all',on:true,feat:!!f});
- S.menu=[m('Chicken Adobo Rice','Adobo with garlic rice','Rice Meals',55,30,'🍛',1),m('Pancit Canton','Stir-fried noodles','Rice Meals',35,25,'🍜'),m('Banana Cue','Caramelized saba','Snacks',15,40,'🍌',1),m('Turon','Crispy banana roll','Snacks',15,30,'🥟'),m('Iced Tea','Fresh brewed','Beverages',20,40,'🧋'),m('Leche Flan','Creamy caramel custard','Desserts',25,15,'🍮')].concat([['Iced Coffee','Cold brew over ice','Beverages',60,20,'☕'],['Ensaymada','Soft buttered bread','Snacks',35,15,'🥐'],['Club Sandwich','Ham, egg and cheese','Other Meals',75,10,'🥪']].map(x=>({...m(...x),store:'store2'})));
- S.inventory=[['Rice','kg',40,10],['Chicken','kg',12,8],['Cooking oil','L',6,5],['Banana','pcs',60,30]].map(x=>({id:uid(),store:'store1',name:x[0],unit:x[1],qty:x[2],min:x[3],upd:td()}));
- S.waste=[];[1,2,3].forEach(i=>S.menu.slice(0,4).forEach((x,j)=>{const p=30,s=22+((i+j)*3)%8;S.waste.push({id:uid(),store:'store1',date:ago(i),item:x.name,prep:p,sold:s,unsold:p-s,waste:p-s,reason:'Overproduction'})}));
+ S.users=[{id:'u0',name:'Super Admin',email:'admin@telkra.test',pw:'admin123',role:'superadmin'},{id:'u1',name:'Canteen Admin',email:'canteen@telkra.test',pw:'admin123',role:'admin'},{id:'u2',name:'Juan Dela Cruz',email:'student@telkra.test',pw:'student123',role:'student',sid:'2026-0001'},{id:'u3',name:'Campus Cafe Owner',email:'cafe@telkra.test',pw:'admin123',role:'admin'}];
+ S.stores=[{id:'u1',owner:'u1',name:'Main Canteen',desc:'Rice meals, snacks and drinks',emoji:'🍱',open:true,t:1},{id:'u3',owner:'u3',name:'Campus Cafe',desc:'Coffee, pastries and light bites',emoji:'☕',open:true,t:2}];
+ const m=(n,d,c,p,s,e,f)=>({id:uid(),store:'u1',name:n,desc:d,cat:c,price:p,stock:s,emoji:e,img:'',day:'all',on:true,feat:!!f});
+ S.menu=[m('Chicken Adobo Rice','Adobo with garlic rice','Rice Meals',55,30,'🍛',1),m('Pancit Canton','Stir-fried noodles','Rice Meals',35,25,'🍜'),m('Banana Cue','Caramelized saba','Snacks',15,40,'🍌',1),m('Turon','Crispy banana roll','Snacks',15,30,'🥟'),m('Iced Tea','Fresh brewed','Beverages',20,40,'🧋'),m('Leche Flan','Creamy caramel custard','Desserts',25,15,'🍮')].concat([['Iced Coffee','Cold brew over ice','Beverages',60,20,'☕'],['Ensaymada','Soft buttered bread','Snacks',35,15,'🥐'],['Club Sandwich','Ham, egg and cheese','Other Meals',75,10,'🥪']].map(x=>({...m(...x),store:'u3'})));
+ S.inventory=[['Rice','kg',40,10],['Chicken','kg',12,8],['Cooking oil','L',6,5],['Banana','pcs',60,30]].map(x=>({id:uid(),store:'u1',name:x[0],unit:x[1],qty:x[2],min:x[3],upd:td()}));
+ S.waste=[];[1,2,3].forEach(i=>S.menu.slice(0,4).forEach((x,j)=>{const p=30,s=22+((i+j)*3)%8;S.waste.push({id:uid(),store:'u1',date:ago(i),item:x.name,prep:p,sold:s,unsold:p-s,waste:p-s,reason:'Overproduction'})}));
  COLS.forEach(c=>localStorage['gp_'+c]=JSON.stringify(S[c]))}
 async function init(){COLS.forEach(c=>S[c]=[]);
  if(FB){const b='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await ld(b+'app-compat.js');await ld(b+'auth-compat.js');await ld(b+'firestore-compat.js');
@@ -95,38 +96,39 @@ function login(d){if(FB)return fbLogin(d);const u=S.users.find(x=>x.email==d.ema
  if(!u)return toast('Wrong email, password or account type');sessionStorage.gp=u.id;page='';sync()}
 function reg(d){if(FB)return fbReg(d);const email=d.email.trim().toLowerCase();
  if(S.users.some(x=>x.email==email))return toast('That email is already registered');
- if(urole=='admin'&&d.code!=ADMIN_CODE)return toast('Invalid canteen access code');
+ if((urole=='admin'&&d.code!=ADMIN_CODE)||(urole=='superadmin'&&d.code!=SUPER_CODE))return toast('Invalid access code');
  if(d.pw.length<6)return toast('Password needs at least 6 characters');
- const u={id:uid(),name:d.name.trim(),email,pw:d.pw,role:urole,sid:d.sid||'',...{}};persist('users',u,false);sessionStorage.gp=u.id;page='';sync()}
+ const u={id:uid(),name:d.name.trim(),email,pw:d.pw,role:urole,sid:d.sid||''};persist('users',u,false);sessionStorage.gp=u.id;page='';sync()}
 function logout(){FB&&au.signOut();delete sessionStorage.gp;cart={};cs=null;done=null;me=null;render()}
 async function fbLogin(d){let c;try{c=await au.signInWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast('Wrong email or password')}
- const x=await fs.collection('users').doc(c.user.uid).get();if(x.exists&&x.data().role!=urole){toast('That is a '+(x.data().role=='admin'?'canteen':'student')+' account. Switch the account type above.');au.signOut()}}
+ const x=await fs.collection('users').doc(c.user.uid).get();if(x.exists&&x.data().role!=urole){toast('That is '+({admin:'a store',superadmin:'an admin'}[x.data().role]||'a customer')+' account. Go back and choose the right option.');au.signOut()}}
 async function fbReg(d){regBusy=true;try{await fbReg0(d)}finally{regBusy=false}}
 async function fbReg0(d){let c;try{c=await au.createUserWithEmailAndPassword(d.email.trim(),d.pw)}catch(e){return toast(e.code=='auth/email-already-in-use'?'That email is already registered':e.code=='auth/weak-password'?'Password needs at least 6 characters':'Could not register: '+e.message)}
- const u={id:c.user.uid,name:d.name.trim(),email:d.email.trim().toLowerCase(),role:urole,sid:d.sid||''};if(urole=='admin')u.code=d.code;
- try{await fs.collection('users').doc(u.id).set(u);await start(u.id)}catch(e){await c.user.delete();toast(urole=='admin'?'Invalid canteen access code':'Could not create account')}}
+ const u={id:c.user.uid,name:d.name.trim(),email:d.email.trim().toLowerCase(),role:urole,sid:d.sid||''};if(urole!='student')u.code=d.code;
+ try{await fs.collection('users').doc(u.id).set(u);await start(u.id)}catch(e){await c.user.delete();toast(urole!='student'?'Invalid access code':'Could not create account')}}
 async function start(id){const d=await fs.collection('users').doc(id).get();
  if(!d.exists){if(!regBusy&&au.currentUser){newU={id,email:au.currentUser.email};render()}return}
- const u=d.data();if(linkLogin&&u.role=='admin'){linkLogin=false;toast('Canteen accounts must log in with a password.');return au.signOut()}
+ const u=d.data();if(linkLogin&&u.role!='student'){linkLogin=false;toast('Store and admin accounts must log in with a password.');return au.signOut()}
  linkLogin=false;me=u;urole=me.role;S.users=[me];page='';watch();render()}
 function watch(){const C=n=>fs.collection(n),adm=me.role=='admin';let scoped=0;
  const L=(n,r,cb)=>subs.push((r||C(n)).onSnapshot(x=>{S[n]=x.docs.map(d=>d.data()).sort((a,b)=>(a.t||0)-(b.t||0));cb&&cb();render()},e=>console.warn(n,e.message)));
- const scope=()=>{if(scoped||!me.store)return;scoped=1;['menu','announce','orders','inventory','waste','sales','feedback'].forEach(n=>L(n,C(n).where('store','==',me.store)))};
- L('stores');if(adm)scope();
+ const scope=()=>{const st=S.stores.find(x=>x.owner==me.id);if(scoped||!st)return;scoped=1;['menu','announce','orders','inventory','waste','sales','feedback'].forEach(n=>L(n,C(n).where('store','==',st.id)))};
+ if(me.role=='superadmin'){['stores','orders','sales'].forEach(n=>L(n));return}
+ L('stores',null,adm?scope:null);
  if(!adm){L('menu');L('announce');L('orders',C('orders').where('uid','==',me.id));L('feedback',C('feedback').where('uid','==',me.id))}}
 const forgot=()=>{const e=$('input[name=email]').value;e?au.sendPasswordResetEmail(e).then(()=>toast('Reset link sent to '+e)).catch(()=>toast('Could not send reset link')):toast('Type your email first')};
 const sub=(e,fn)=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)),e.target)};
 let sent='',newU=null,regBusy=false,linkLogin=false;
 const hero=()=>`<div style="text-align:center"><div style="font-size:54px">🥗</div><h1>TELKRA GreenPlate</h1><p class="sub">Pre-order your meal. Less food wasted.</p></div>
-<div class="chips" style="justify-content:center"><span class="chip ${urole=='student'?'on':''}" onclick="urole='student';render()">Student</span><span class="chip ${urole=='admin'?'on':''}" onclick="urole='admin';render()">Canteen operator</span></div>`;
+${urole=='superadmin'?`<div class="chips" style="justify-content:center"><span class="chip on">Admin login</span></div>`:`<div class="chips" style="justify-content:center"><span class="chip ${urole=='student'?'on':''}" onclick="urole='student';render()">Order food</span><span class="chip ${urole=='admin'?'on':''}" onclick="urole='admin';render()">Open store</span></div>`}`;
 const profileForm=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:48px">🥗</div><h2>Welcome! One last step</h2><p class="sub">${E(newU.email)}</p></div><div class="card"><form onsubmit="sub(event,saveProfile)"><label>Full name</label><input name="name" required><label>Student ID</label><input name="sid" required><button class="b w">Start ordering</button></form><button class="b s w" onclick="cancelProfile()">Use a different email</button></div></div>`;
 const studentCard=()=>sent?`<h3>Check your email 📬</h3><p>We sent a login link to <b>${E(sent)}</b>. Open it on this phone to sign in. It can take a minute, so check Spam too.</p><button class="b s w" onclick="sent='';render()">Use a different email</button>`
  :`<form onsubmit="sub(event,studentLogin)"><label>Your email</label><input name="email" type="email" required autocomplete="email"><button class="b w">${FB?'Email me a login link':'Continue'}</button></form><p class="sub">${FB?'No password needed. We email you a one-tap login link. First time? You will add your name and student ID after.':'Demo: student@telkra.test (new emails create a new student).'}</p>`;
 const adminCard=()=>`<div class="chips"><span class="chip ${tab=='login'?'on':''}" onclick="tab='login';render()">Log in</span><span class="chip ${tab=='reg'?'on':''}" onclick="tab='reg';render()">Create account</span></div>
-<form onsubmit="sub(event,${tab=='login'?'login':'reg'})">${tab=='reg'?'<label>Full name</label><input name="name" required><label>Canteen access code</label><input name="code" required>':''}
+<form onsubmit="sub(event,${tab=='login'?'login':'reg'})">${tab=='reg'?'<label>Full name</label><input name="name" required><label>'+(urole=='admin'?'Canteen':'Admin')+' access code</label><input name="code" required>':''}
 <label>Email</label><input name="email" type="email" required><label>Password</label><input name="pw" type="password" required>
-<button class="b w">${tab=='login'?'Log in':'Create account'}</button></form>${FB&&tab=='login'?'<p><a href="#" onclick="forgot();return false">Forgot password?</a></p>':''}${FB?'':'<p class="sub">Demo canteen account: canteen@telkra.test / admin123</p>'}`;
-const welcome=()=>newU?profileForm():`<div class="stu" style="padding-top:36px">${hero()}<div class="card">${urole=='student'?studentCard():adminCard()}</div></div>`;
+<button class="b w">${tab=='login'?'Log in':'Create account'}</button></form>${FB&&tab=='login'?'<p><a href="#" onclick="forgot();return false">Forgot password?</a></p>':''}${FB?'':'<p class="sub">Demo '+(urole=='admin'?'canteen':'admin')+' account: '+(urole=='admin'?'canteen':'admin')+'@telkra.test / admin123</p>'}`;
+const welcome=()=>newU?profileForm():`<div class="stu" style="padding-top:36px">${hero()}<div class="card">${urole=='student'?studentCard():adminCard()}</div>${urole=='superadmin'?`<p style="text-align:center"><a href="#" class="sub" onclick="urole='student';render();return false">← Back</a></p>`:`<p style="text-align:center"><a href="#" class="sub" onclick="urole='superadmin';tab='login';render();return false">Admin login</a></p>`}</div>`;
 
 async function studentLogin(d){const email=d.email.trim().toLowerCase();
  if(FB){try{await au.sendSignInLinkToEmail(email,{url:location.origin+location.pathname,handleCodeInApp:true});localStorage.gpEmail=email;sent=email;render()}catch(e){toast('Could not send the link: '+e.message)}return}
@@ -138,31 +140,14 @@ async function saveProfile(d){const u={id:FB?newU.id:uid(),name:d.name.trim(),em
 function cancelProfile(){newU=null;FB&&au.signOut();render()}
 
 /* ===== SHARED LOGIC ===== */
-const STORES=()=>S['stores'];
-const myStore=()=>STORES().find(x=>x.id==(me.store||me.id));
-const SID=()=>me?(me.role=='admin'?(me.store||me.id):cs):null;
+const myStore=()=>S.stores.find(x=>x.owner==me.id);
+const SID=()=>me?(me.role=='admin'?(myStore()||{}).id:cs):null;
 const D=n=>S[n].filter(x=>(n=='orders'&&me.role=='student')||x.store==SID());
 const storeForm=x=>`<form onsubmit="sub(event,saveStore)"><label>Store / canteen name</label><input name="name" required value="${E(x.name)}"><label>Short description</label><input name="desc" placeholder="e.g. Rice meals, snacks and drinks" value="${E(x.desc)}"><label>Icon (emoji)</label><input name="emoji" maxlength="4" value="${E(x.emoji||'🏪')}"><label><input type="checkbox" name="open" ${x.open===false?'':'checked'}> Open for orders</label><button class="b w">Save store</button></form>`;
-const storeSetup=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:48px">🏪</div><h2>Add your store</h2><p class="sub">Students will see your store when they choose where to buy. You can change or delete it any time.</p></div><div class="card">${storeForm({})}</div><button class="b s w" onclick="logout()">Log out</button></div>`;
-async function saveStore(d){const ex=myStore(),sid=me.store||me.id;
- const o=Object.assign({},ex||{id:sid,owner:me.id,t:Date.now()},{name:d.name.trim(),desc:d.desc,emoji:d.emoji||'🏪',open:!!d.open});
- if(!ex&&!me.store){me.store=sid;try{FB?await fs.collection('users').doc(me.id).set(me):persist('users',me,false)}catch(e){me.store=null;return toast('Could not add your store: '+e.message)}}
- persist('stores',o);toast(ex?'Store saved':'Your store is now live for students');
- if(FB&&!ex){subs.forEach(f=>f());subs=[];watch()}}
-async function deleteStore(){const st=myStore();if(!st)return;
- const act=D('orders').filter(o=>['Pending','Confirmed','Preparing','Ready for Pickup'].includes(o.status)).length;
- if(act)return toast('You still have '+act+' active order(s). Complete or cancel them first.');
- const t=prompt('This permanently deletes "'+st.name+'", its menu, inventory, sales and waste records, and removes it for all students.\n\nType the store name to confirm:');
- if(t===null)return;if(t.trim()!=st.name)return toast('Name did not match. Store not deleted.');
- const sid=st.id,cols=['menu','announce','inventory','waste','sales'];
- try{if(FB){for(const c of cols){const l=D(c);for(let i=0;i<l.length;i+=400){const bt=fs.batch();l.slice(i,i+400).forEach(x=>bt.delete(fs.collection(c).doc(x.id)));await bt.commit()}}
-   await fs.collection('stores').doc(sid).delete();me.store=null;await fs.collection('users').doc(me.id).set(me)}
-  else{cols.forEach(c=>{S[c]=S[c].filter(x=>x.store!=sid);localStorage['gp_'+c]=JSON.stringify(S[c])});S.stores=S.stores.filter(x=>x.id!=sid);localStorage.gp_stores=JSON.stringify(S.stores);me.store=null;persist('users',me,false)}
- }catch(e){return toast('Could not delete: '+e.message)}
- S['stores']=S['stores'].filter(x=>x.id!=sid);cols.forEach(c=>S[c]=S[c].filter(x=>x.store!=sid));page='overview';
- if(FB){subs.forEach(f=>f());subs=[];watch()}toast('Your store was deleted');render()}
-const storePick=()=>`<h2>Where do you want to buy?</h2><p class="sub">Choose a canteen or store to see its menu.</p>${STORES().map(s=>{const n=S['menu'].filter(m=>m.store==s.id&&sched(m)&&avail(m)>0).length;return`<div class="card it" style="cursor:pointer" onclick="pickStore('${s.id}')"><div class="em">${s.emoji||'🏪'}</div><div style="flex:1;min-width:0"><b>${E(s.name)}</b><div class="sub">${E(s.desc)}</div><span class="tag ${s.open===false?'x':n?'':'w'}">${s.open===false?'Closed':n+' meals available'}</span></div><span>›</span></div>`}).join('')||emp('No stores are open yet. Please check back soon.')}`;
-const storeBar=()=>{const s=STORES().find(x=>x.id==cs)||{};return`<div class="card row" style="background:var(--mint)"><span>${s.emoji||'🏪'} <b>${E(s.name)}</b>${s.open===false?' <span class="tag x">Closed</span>':''}</span><button class="b s sm" onclick="changeStore()">Change</button></div>`};
+const storeSetup=()=>`<div class="stu" style="padding-top:36px"><div style="text-align:center"><div style="font-size:48px">🏪</div><h2>Set up your store</h2><p class="sub">Students will see this when choosing where to buy.</p></div><div class="card">${storeForm({})}</div><button class="b s w" onclick="logout()">Log out</button></div>`;
+function saveStore(d){const o=myStore()||{id:me.id,owner:me.id,t:Date.now()};Object.assign(o,{name:d.name.trim(),desc:d.desc,emoji:d.emoji||'🏪',open:!!d.open});persist('stores',o);toast('Store saved')}
+const storePick=()=>`<h2>Where do you want to buy?</h2><p class="sub">Choose a canteen or store to see its menu.</p>${S.stores.length?S.stores.map(s=>{const n=S['menu'].filter(m=>m.store==s.id&&sched(m)&&avail(m)>0).length;return`<div class="card it" style="cursor:pointer" onclick="pickStore('${s.id}')"><div class="em">${s.emoji||'🏪'}</div><div style="flex:1;min-width:0"><b>${E(s.name)}</b><div class="sub">${E(s.desc)}</div><span class="tag ${s.open===false?'x':n?'':'w'}">${s.open===false?'Closed':n+' meals available'}</span></div><span>›</span></div>`}).join(''):emp('No stores are open yet. Please check back soon.')}`;
+const storeBar=()=>{const s=S.stores.find(x=>x.id==cs)||{};return`<div class="card row" style="background:var(--mint)"><span>${s.emoji||'🏪'} <b>${E(s.name)}</b>${s.open===false?' <span class="tag x">Closed</span>':''}</span><button class="b s sm" onclick="changeStore()">Change</button></div>`};
 function pickStore(id){if(cs!=id)cart={};cs=id;nav('menu')}
 function changeStore(){if(Object.keys(cart).length&&!confirm('Changing store will clear your cart. Continue?'))return;cart={};cs=null;render()}
 const pendingQty=id=>sum(D('orders').filter(o=>o.status=='Pending').flatMap(o=>o.items).filter(i=>i.id==id),i=>i.qty);
@@ -231,7 +216,7 @@ reports(){const f=o=>(!rf||o.date>=rf)&&(!rt||o.date<=rt),C=D('orders').filter(o
  <div class="card"><h3>Record walk-in sale</h3><form onsubmit="sub(event,saveSale)"><div class="two"><div><label>Meal</label><select name="item">${D('menu').map(m=>`<option value="${m.id}">${E(m.name)} (${m.stock} left)</option>`).join('')}</select></div><div><label>Quantity</label><input name="qty" type="number" min="1" required></div></div><button class="b w">Record sale</button></form></div>
  <div class="two"><div class="card"><h3>Revenue by day</h3>${bars(Object.entries(tally(C.concat(Ws),o=>o.date,o=>o.total)).sort().slice(-10),M)}</div><div class="card"><h3>Best-selling items</h3>${bars(topN(tally(C.flatMap(o=>o.items).concat(Ws.map(w=>({name:w.item,qty:w.qty}))),i=>i.name,i=>i.qty)))}</div></div>`}
 ,
-store(){return`<h2>My store</h2><div class="card">${storeForm(myStore())}</div><div class="card"><h3>Leave or close your store</h3><p class="sub">Deleting your store removes it for every student and deletes its menu, inventory, sales and waste records. This cannot be undone. Past orders stay in students' history. You can add a new store afterward.</p><button class="b r" onclick="deleteStore()">Delete my store</button></div>`}
+store(){return`<h2>My store</h2><div class="card">${storeForm(myStore())}</div>`}
 };
 function saveMenu(d,f){const o=D('menu').find(x=>x.id==editId)||{id:uid()};
  Object.assign(o,{store:SID(),name:d.name.trim(),desc:d.desc,cat:d.cat,price:+d.price,stock:+d.stock,emoji:d.emoji,img:d.img,day:d.day,on:!!d.on,feat:!!d.feat});editId=null;persist('menu',o);toast('Meal saved')}
@@ -253,7 +238,7 @@ const mlist=()=>{const l=today().filter(m=>(cat=='All'||m.cat==cat)&&m.name.toLo
 function cq(id,d){const m=D('menu').find(x=>x.id==id),n=(cart[id]||0)+d;if(n>avail(m))return toast('Only '+avail(m)+' left');n<=0?delete cart[id]:cart[id]=n;render()}
 function place(d){const items=Object.entries(cart).map(([id,qty])=>{const m=D('menu').find(x=>x.id==id);return{id,name:m.name,price:m.price,qty,ok:m.on&&qty<=avail(m)}});
  if(!items.length)return toast('Your order is empty');if(items.some(i=>!i.ok)){toast('Some meals are no longer available');return render()}
- const st=STORES().find(x=>x.id==cs);if(!st||st.open===false)return toast('This store is closed right now');const o={id:uid(),store:cs,sname:st.name,ref:'GP-'+Math.floor(1000+Math.random()*9000),uid:me.id,name:me.name,sid:me.sid,items:items.map(({ok,...i})=>i),total:sum(items,i=>i.price*i.qty),date:td(),pd:d.pd,pt:d.pt,status:'Pending',deducted:false,seen:true,t:Date.now()};
+ const st=S.stores.find(x=>x.id==cs);if(!st||st.open===false)return toast('This store is closed right now');const o={id:uid(),store:cs,sname:st.name,ref:'GP-'+Math.floor(1000+Math.random()*9000),uid:me.id,name:me.name,sid:me.sid,items:items.map(({ok,...i})=>i),total:sum(items,i=>i.price*i.qty),date:td(),pd:d.pd,pt:d.pt,status:'Pending',deducted:false,seen:true,t:Date.now()};
  cart={};done=o;persist('orders',o)}
 function saveFb(d,f){const fd=new FormData(f);persist('feedback',{t:Date.now(),id:uid(),store:cs,uid:me.id,name:me.name,date:td(),meal:d.meal,rating:+d.rating||0,comment:d.comment,rec:d.rec,sugg:d.sugg,cats:fd.getAll('cats')});f.reset();toast('Thanks for your feedback!')}
 const SP={
@@ -282,9 +267,33 @@ profile(){const fb=D('feedback').filter(f=>f.uid==me.id).flatMap(f=>f.cats||[]);
 };
 function nav(p){page=p;if(me&&me.role=='student')D('orders').filter(o=>o.uid==me.id&&!o.seen&&p=='orders').forEach(o=>{o.seen=true;persist('orders',o,false)});render();scrollTo(0,0)}
 
+/* ===== ADMIN: all-store sales monitor ===== */
+let sf='all',stx=[];
+const sIn=d=>rng=='all'||inR(d);
+function superView(){
+ const nm=id=>(S.stores.find(x=>x.id==id)||{name:'(deleted store)'}).name,fx=x=>sf=='all'||x.store==sf;
+ const C0=S.orders.filter(o=>o.status=='Completed'&&sIn(o.date)),W0=S.sales.filter(w=>sIn(w.date));
+ const O0=S.orders.filter(o=>['Pending','Confirmed','Preparing','Ready for Pickup'].includes(o.status)&&sIn(o.date));
+ const ids=[...new Set(S.stores.map(x=>x.id).concat(C0.map(o=>o.store),W0.map(w=>w.store)))];
+ if(sf!='all'&&!ids.includes(sf))sf='all';
+ const rows=ids.map(id=>{const c=C0.filter(o=>o.store==id),w=W0.filter(x=>x.store==id);return{id,n:c.length+w.length,ord:sum(c,o=>o.total),walk:sum(w,x=>x.total),open:O0.filter(o=>o.store==id).length}}).sort((a,b)=>(b.ord+b.walk)-(a.ord+a.walk));
+ const C=C0.filter(fx),W=W0.filter(fx),pre=sum(C,o=>o.total),wk=sum(W,x=>x.total);
+ const d7=[...Array(7)].map((_,i)=>ago(6-i));
+ stx=C.map(o=>({t:o.t||0,date:o.date,store:o.store,type:'Pre-order '+o.ref,what:o.items.map(i=>i.qty+'x '+i.name).join('; '),total:o.total})).concat(W.map(w=>({t:w.t||0,date:w.date,store:w.store,type:'Walk-in',what:w.qty+'x '+w.item,total:w.total}))).sort((a,b)=>b.t-a.t);
+ const best=tally(C.flatMap(o=>o.items).concat(W.map(w=>({name:w.item,qty:w.qty}))),i=>i.name,i=>i.qty);
+ return`<div class="adm"><aside><div class="lg">🥗 GreenPlate<div style="font:400 12px Inter;opacity:.85">Admin · ${E(me.name)}</div></div><a class="on"><span>📊 Sales monitor</span></a><a onclick="logout()">🚪 Log out</a></aside><main>
+ <div class="row" style="flex-wrap:wrap"><h2>All stores: sales</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select style="width:auto" onchange="sf=this.value;render()"><option value="all">All stores</option>${ids.map(id=>`<option value="${E(id)}" ${sf==id?'selected':''}>${E(nm(id))}</option>`).join('')}</select><select style="width:auto" onchange="rng=this.value;render()">${[['day','Today'],['week','Last 7 days'],['month','Last 30 days'],['all','All time']].map(x=>`<option value="${x[0]}" ${rng==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div></div>
+ <div class="grid"><div class="stat">Total revenue<b>${M(pre+wk)}</b></div><div class="stat">Pre-order revenue<b>${M(pre)}</b></div><div class="stat">Walk-in sales<b>${M(wk)}</b></div><div class="stat">Completed orders<b>${C.length}</b></div><div class="stat">Open orders<b>${O0.filter(fx).length}</b></div><div class="stat">Stores<b>${S.stores.length}</b></div></div>
+ <div class="card"><h3>Sales by store</h3>${rows.length?`<div class="sc"><table><tr><th>Store</th><th>Sales</th><th>Pre-orders</th><th>Walk-in</th><th>Total</th><th>Open orders</th></tr>${rows.map(r=>`<tr><td>${E(nm(r.id))}</td><td>${r.n}</td><td>${M(r.ord)}</td><td>${M(r.walk)}</td><td><b>${M(r.ord+r.walk)}</b></td><td>${r.open}</td></tr>`).join('')}<tr><td><b>All stores</b></td><td>${sum(rows,r=>r.n)}</td><td>${M(sum(rows,r=>r.ord))}</td><td>${M(sum(rows,r=>r.walk))}</td><td><b>${M(sum(rows,r=>r.ord+r.walk))}</b></td><td>${sum(rows,r=>r.open)}</td></tr></table></div>`:emp('No stores yet.')}</div>
+ <div class="two"><div class="card"><h3>Revenue by store</h3>${bars(rows.map(r=>[nm(r.id),r.ord+r.walk]),M)}</div><div class="card"><h3>Best-selling items</h3>${bars(topN(best))}</div></div>
+ <div class="card"><h3>Daily revenue (last 7 days${sf=='all'?'':', '+E(nm(sf))})</h3>${bars(d7.map(d=>[d.slice(5),sum(S.orders.filter(o=>o.status=='Completed'&&o.date==d&&fx(o)),o=>o.total)+sum(S.sales.filter(w=>w.date==d&&fx(w)),w=>w.total)]),M)}</div>
+ <div class="card"><div class="row"><h3>Recent sales</h3><button class="b s sm" onclick="dlAll()">⬇ Download CSV</button></div>${stx.length?`<div class="sc"><table><tr><th>Date</th><th>Store</th><th>Type</th><th>Items</th><th>Total</th></tr>${stx.slice(0,30).map(x=>`<tr><td>${x.date}</td><td>${E(nm(x.store))}</td><td>${E(x.type)}</td><td>${E(x.what)}</td><td>${M(x.total)}</td></tr>`).join('')}</table></div>${stx.length>30?`<p class="sub">Showing the latest 30 of ${stx.length}. Download the CSV for all of them.</p>`:''}`:emp('No sales in this period.')}</div></main></div>`}
+function dlAll(){csv('all-stores-sales',[['Date','Store','Type','Items','Total']].concat(stx.map(x=>[x.date,(S.stores.find(s=>s.id==x.store)||{name:'(deleted store)'}).name,x.type,x.what,x.total])))}
+
 /* ===== RENDER (urole-gated: each urole only ever gets its own pages) ===== */
 function render(){const A=$('#app');
  if(!me){A.innerHTML=welcome();return}
+ if(me.role=='superadmin'){A.innerHTML=superView();return}
  if(me.role=='admin'){if(!myStore()){A.innerHTML=storeSetup();return}if(!AP[page])page='overview';
   const pend=D('orders').filter(o=>o.status=='Pending').length,low=D('inventory').filter(i=>i.qty<=i.min).length;
   if(lp!==null&&pend>lp)toast('New student order received');lp=pend;
